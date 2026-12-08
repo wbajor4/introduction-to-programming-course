@@ -21,25 +21,31 @@ FIELD_NAMES = ["station_id", "mjd", "reference_lon", "east_base_m", "east_part_m
 
 def read_tenv3(input_path):
     """Read the selected fields and add a calendar date column."""
+    daily=pd.read_fwf(input_path, colspecs=COLSPECS, names=FIELD_NAMES, skiprows=1)
+
+    daily["date"] = pd.to_datetime(daily["mjd"], unit="D", origin="1858-11-17")
+    daily= daily.sort_values("date").reset_index(drop=True)
+
     # D1. Read the file with pd.read_fwf. look up read_fwf options colspecs, names, and use skiprows=1
     # Add date and sort by that column. use pandas .to_datetime on the "mjd" FIELD_NAMES, and use
     # options unit="D", origin="1858-11-17"
-    return pd.DataFrame()
+    return daily
 
 
 def relative_positions(daily, reference_date):
     """Return date, east_mm, and north_mm relative to the chosen day."""
     positions = daily.copy()
     # D2. Add the integer and fractional parts for each component (positions["east_base_m"] and positions["east_part_m"]).
-
-
+    positions["east_m"]=positions["east_base_m"]+positions["east_part_m"]
+    positions["north_m"]=positions["north_base_m"]+positions["north_part_m"]
     # Select the reference row (reference = positions.loc[] on pd.Timestamp(reference_date)). 
-
+    date_mask = positions["date"] == pd.Timestamp(reference_date)
+    reference = positions.loc[date_mask]
 
     # Subtract its position and convert to millimeters.
     reference_row = reference.iloc[0]
-    positions["east_mm"] = 
-    positions["north_mm"] = 
+    positions["east_mm"] = (positions["east_m"]-reference_row["east_m"])*1000
+    positions["north_mm"] = (positions["north_m"]-reference_row["north_m"])*1000
     return positions[["date", "east_mm", "north_mm"]]
 
 
@@ -68,7 +74,10 @@ def main():
 
     # D3. Select the dates using pd.Timestamp() from ZOOM_START through ZOOM_END.
     # fill in the [] below. use .between() on your pd.Timestamp() start and end points
-    zoom = positions.loc[] 
+    start_date = pd.Timestamp("2004-07-01")
+    end_date = pd.Timestamp("2006-12-31")
+
+    zoom = positions.loc[positions["date"].between(start_date, end_date)].copy()
     if zoom.empty:
         print("Complete D3 to plot the earthquake window.")
         return
@@ -79,6 +88,17 @@ def main():
 
     # D4. Write the zoom table to results/POMM_zoom.csv without its index.
 
+    zoom_csv_path = RESULTS_DIR / "POMM_zoom.csv"
+    zoom.to_csv(zoom_csv_path, index=False)
+
+   
+    zoom_positions = pd.read_csv(zoom_csv_path, parse_dates=["date"])
+    zoom_offset = estimate_offset(zoom_positions, BEFORE_DATE, AFTER_DATE)
+    if zoom_offset is None:
+        print("No offset available in zoom data.")
+    else:
+        print(f"Zoom East change:  {zoom_offset['delta_east_mm']:+.3f} mm")
+        print(f"Zoom North change: {zoom_offset['delta_north_mm']:+.3f} mm")
     
     # Reuse estimate_offset with BEFORE_DATE and AFTER_DATE and print the two values.
 
