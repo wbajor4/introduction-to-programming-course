@@ -96,7 +96,7 @@ Use a date mask to find the single row on `REFERENCE_DATE`, 27 September 2004. A
 ### D3. Plot at two time scales · 15 minutes
 
 The starter calls your class plotting function for the full record. Build `zoom` by selecting dates from 1 July 2004 through 31 December 2006, including both endpoints. You can use `.between(start, end)` on the date column after converting both settings with `pd.Timestamp`. Run again and compare the full record (`POMM_full_east.png` and `POMM_full_north.png`) with the zoom (`POMM_zoom_east.png` and `POMM_zoom_north.png`). Find all four files in `results/`. Each figure should show positions in millimeters relative to the same date and mark 28 September 2004. Describe one feature you can see more clearly in the zoom.
-
+How bigger is the difference in this specififc date.
 ### D4. Export and check the result · 15 minutes
 
 Write the zoom table to `results/POMM_zoom.csv` with `index=False`. Open it and confirm the header and the first and last dates. Reuse `estimate_offset` on the imported positions with `BEFORE_DATE` and `AFTER_DATE`. Print the two signed results and compare them to your class estimates to within 0.001 mm for matching source values. If they differ, inspect those two rows in both files and explain any difference you find.
