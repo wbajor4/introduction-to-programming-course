@@ -5,6 +5,7 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
+from datetime import date
 
 #A0. Import the two functions from station_offset.py that you will use.
 from station_offset import read_positions, estimate_offset
@@ -23,11 +24,27 @@ def parse_args():
     parser.add_argument(
         "--show-saf", action="store_true",
         help="Add the San Andreas Fault trace.",
+        
     )
     parser.add_argument(
         "--output-dir", type=Path, default=RESULTS_DIR,
         help="Folder for the CSV and map (default: results/).",
+         
     )
+    parser.add_argument(
+        "--before", type=date.fromisoformat, default=BEFORE_DATE,
+        help="Date before"
+    )
+
+    parser.add_argument(
+        "--after", type=date.fromisoformat, default=AFTER_DATE,
+        help="Date after"
+    )
+    args=parser.parse_args()
+
+    if args.before >= args.after:
+        parser.error("--before must be earlier than --after.")
+
 
     # E. Add the two date options and check their order.
     return parser.parse_args()
@@ -55,8 +72,13 @@ def summarize_stations(position_files, before_date, after_date):
 def draw_fault(saf_path):
     """Add the San Andreas Fault traces to the current figure."""
     # D. Read the trace CSV and plot each segment in vertex order.
-    raise NotImplementedError("Complete draw_fault in Part D before using --show-saf.")
-
+    trace = pd.read_csv(saf_path)
+    for seg_id in trace["segment_id"].unique():
+        segment=trace[trace["segment_id"] == seg_id].sort_values("vertex_index")
+    plt.plot(
+        segment["east_km"], segment["north_km"], color="0.45", linewidth=1, zorder=1
+    )
+    
 
 def draw_map(map_rows, output_path, before_date, after_date, saf_path=None):
     """Draw the station locations and the usable horizontal offsets."""
@@ -110,8 +132,8 @@ def draw_map(map_rows, output_path, before_date, after_date, saf_path=None):
 def main():
     args = parse_args()
     # E. Use the two parsed dates once you have added the date options.
-    before_date = BEFORE_DATE
-    after_date = AFTER_DATE
+    before_date = args.before
+    after_date = args.after
 
     position_files = sorted((DATA_DIR / "positions").glob("*.csv"))
     if not position_files:
