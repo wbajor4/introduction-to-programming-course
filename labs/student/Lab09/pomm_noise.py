@@ -6,18 +6,32 @@
 
 # Step 1. Import NumPy and Matplotlib. Read columns 2, 8 and 10 with np.loadtxt.
 #         Print the shape and the first three rows.
-
-
+import matplotlib.pyplot as plt
+import numpy as np
+data = np.loadtxt("data/POMM.NA.tenv3", usecols=(2, 8, 10), skiprows=1)
+print (data.shape)
+print (data[:3])
+print (np.unique(np.loadtxt("data/POMM.NA.tenv3", skiprows=1, usecols=7)))
 # Step 2. Make year, east_mm and north_mm from the three columns.
-
+year=data[:,0]
+east_mm = data[:,1] * 1000
+north_mm = data[:,2] * 1000
 
 # Step 3. Keep the days before the earthquake (year < 2004.742).
 #         Make t and east. Print how many days, and the first and last year.
-
-
+mask = year < 2004.742
+print (mask.sum())
+t = year[mask]
+east = east_mm[mask]
+print ("first and last year", t[0], t[-1])
+print(east)
 # Step 4. Plot east against t. Save results/east_raw.png.
-
-
+plt.plot(t, east, ".", markersize=2)
+plt.xlabel("year")
+plt.ylabel("east__mm displacement")
+plt.title("This is a big beatifull plot")
+plt.savefig("results/east_raw.png")
+plt.close()
 # Step 5. Fit a straight line with np.polyfit. Print slope and intercept.
 
 
